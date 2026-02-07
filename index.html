@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>दिलिप किराना पसल - Online Kirana Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&display=swap');
+    body { font-family: 'Noto Sans Devanagari', system-ui; }
+    .product-card { transition: all 0.3s; }
+    .product-card:hover { transform: scale(1.05); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+    img.product-img { object-fit: contain; background: #f9fafb; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Navbar -->
+  <nav class="bg-green-600 text-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-store text-3xl"></i>
+        <div>
+          <h1 class="text-2xl font-bold">दिलिप किराना पसल</h1>
+          <p class="text-xs opacity-75">घोराही, लुम्बिनी • घरमै डेलिभरी</p>
+        </div>
+      </div>
+      
+      <div class="flex-1 max-w-xl mx-8">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="उत्पादन खोज्नुहोस्..." 
+                 class="w-full bg-white text-gray-800 px-4 py-3 rounded-full focus:outline-none pl-12">
+          <i class="fa-solid fa-magnifying-glass absolute left-5 top-4 text-gray-400"></i>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <button onclick="toggleSellerModal()" class="flex items-center gap-2 hover:bg-green-700 px-4 py-2 rounded-lg">
+          <i class="fa-solid fa-user-tie"></i> विक्रेता पोर्टल
+        </button>
+        
+        <button onclick="toggleCart()" class="flex items-center gap-2 relative hover:bg-green-700 px-4 py-2 rounded-lg">
+          <i class="fa-solid fa-cart-shopping text-2xl"></i>
+          <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full px-2 py-0.5">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="bg-gradient-to-r from-green-700 to-emerald-600 text-white py-20">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+      <h2 class="text-5xl font-bold mb-4">तपाईंको घरको किराना, हाम्रो जिम्मेवारी</h2>
+      <p class="text-xl mb-8">ताजा सामान • सस्तो मूल्य • छिटो डेलिभरी</p>
+      <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})" 
+              class="bg-white text-green-700 px-10 py-4 rounded-full font-semibold text-lg hover:bg-gray-100">
+        अहिले किनमेल गर्नुहोस्
+      </button>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="max-w-7xl mx-auto px-4 py-12">
+    <h3 class="text-3xl font-bold mb-8 text-center">क्याटेगोरीहरू</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="categories">
+      <!-- JS ले भर्छ -->
+    </div>
+  </div>
+
+  <!-- Products -->
+  <div id="products" class="max-w-7xl mx-auto px-4 py-12 bg-white">
+    <h3 class="text-3xl font-bold mb-8">हाम्रा लोकप्रिय उत्पादनहरू</h3>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="productGrid">
+      <!-- JS ले भर्छ -->
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl md:rounded-3xl overflow-hidden">
+      <div class="p-6 border-b flex justify-between items-center">
+        <h3 class="text-2xl font-bold">तपाईंको कार्ट</h3>
+        <button onclick="toggleCart()" class="text-3xl">×</button>
+      </div>
+      <div id="cartItems" class="p-6 max-h-[60vh] overflow-auto"></div>
+      <div class="p-6 border-t bg-gray-50">
+        <div class="flex justify-between text-xl font-semibold mb-6">
+          <span>कुल रकम</span>
+          <span id="cartTotal">रु. 0</span>
+        </div>
+        <button onclick="checkout()" 
+                class="w-full bg-green-600 text-white py-4 rounded-2xl font-bold text-lg">अर्डर पेश गर्नुहोस् (Cash on Delivery)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seller Portal Modal -->
+  <div id="sellerModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white w-full max-w-md rounded-3xl p-8">
+      <div id="sellerLoginScreen">
+        <h3 class="text-2xl font-bold mb-6">विक्रेता लगइन</h3>
+        <input id="sellerEmail" type="email" placeholder="seller@dilip.com" class="w-full border px-4 py-3 rounded-2xl mb-4">
+        <input id="sellerPass" type="password" placeholder="पासवर्ड" class="w-full border px-4 py-3 rounded-2xl mb-6" value="123">
+        <button onclick="sellerLogin()" class="w-full bg-green-600 text-white py-4 rounded-2xl font-bold">लगइन गर्नुहोस्</button>
+      </div>
+      
+      <div id="sellerDashboard" class="hidden">
+        <div class="flex justify-between mb-6">
+          <h3 class="text-2xl font-bold">विक्रेता ड्यासबोर्ड</h3>
+          <button onclick="logoutSeller()" class="text-red-500">लगआउट</button>
+        </div>
+        
+        <div class="mb-6">
+          <h4 class="font-semibold mb-3">नयाँ उत्पादन थप्नुहोस्</h4>
+          <input id="newName" placeholder="उत्पादन नाम" class="w-full border px-4 py-3 rounded-2xl mb-3">
+          <input id="newPrice" type="number" placeholder="मूल्य (रु.)" class="w-full border px-4 py-3 rounded-2xl mb-3">
+          <input id="newImg" placeholder="तस्वीर URL (optional)" class="w-full border px-4 py-3 rounded-2xl mb-6">
+          <button onclick="addNewProduct()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl">थप्नुहोस्</button>
+        </div>
+        
+        <h4 class="font-semibold mb-4">तपाईंका उत्पादनहरू</h4>
+        <div id="sellerProducts" class="space-y-4 max-h-96 overflow-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Products with realistic images
+    let products = [
+      { 
+        id:1, 
+        name:"बासमती चामल", 
+        category:"अन्न", 
+        price:850, 
+        unit:"५ के.जी.", 
+        img:"https://desigros.com/cdn/shop/files/Daawat_Extra_Long_Basmati_Rice_5_Kg.jpg?v=1760206424&width=1000"
+      },
+      { 
+        id:2, 
+        name:"मसुर दाल", 
+        category:"दाल", 
+        price:140, 
+        unit:"१ के.जी.", 
+        img:"https://m.media-amazon.com/images/I/81ySPGQa2SL._SL1500_.jpg"
+      },
+      { 
+        id:3, 
+        name:"तोरीको तेल", 
+        category:"तेल", 
+        price:220, 
+        unit:"१ लिटर", 
+        img:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiJptVQZ8OjeGJN9zr4JXnaTGnUiXWhJb10ODdOyRRo1UicGb01DKPkctWseHnEUIn9DPZadduBofw3HH7VBHfKTEjWZICmIYsg_1HEazXis0WPGQqo-hveehwWn3gx4nOUPC1RO0ykgEk/s1600/1-IMG_8586.JPG"
+      },
+      { 
+        id:4, 
+        name:"चिउरा", 
+        category:"अन्न", 
+        price:85, 
+        unit:"१ के.जी.", 
+        img:"https://www.pashupatimart.com.au/cdn/shop/files/WhatsAppImage2024-11-30at10.16.15PM_d536dde0-437d-40cd-b70e-509c11c382d7.jpg?v=1732966235&width=1445"
+      },
+      { 
+        id:5, 
+        name:"हल्दीराम भुजिया", 
+        category:"स्न्याक्स", 
+        price:120, 
+        unit:"४०० ग्राम", 
+        img:"https://m.media-amazon.com/images/I/51LZhb9biJL.jpg"
+      },
+      { 
+        id:6, 
+        name:"नेपालि चिया", 
+        category:"पेय", 
+        price:280, 
+        unit:"५०० ग्राम", 
+        img:"https://cdn.shopify.com/s/files/1/0653/3723/files/nepali-tea-farmer-handpicking-leaves-ilam.webp?v=1763054037"
+      }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    // Render categories
+    function renderCategories() {
+      const cats = [...new Set(products.map(p => p.category))];
+      let html = '';
+      cats.forEach(cat => {
+        html += `
+          <div onclick="filterByCategory('${cat}')" class="bg-white shadow rounded-3xl p-6 text-center cursor-pointer hover:shadow-xl transition">
+            <div class="text-5xl mb-3">🛒</div>
+            <p class="font-semibold">${cat}</p>
+          </div>`;
+      });
+      document.getElementById('categories').innerHTML = html;
+    }
+
+    // Render products
+    function renderProducts(filteredProducts = products) {
+      let html = '';
+      filteredProducts.forEach(p => {
+        html += `
+          <div class="product-card bg-white border rounded-3xl overflow-hidden">
+            <img src="${p.img}" alt="${p.name}" class="product-img w-full h-56 object-contain p-4">
+            <div class="p-5">
+              <p class="text-emerald-600 text-sm">${p.category}</p>
+              <h4 class="font-bold text-lg mt-1">${p.name}</h4>
+              <p class="text-gray-500">${p.unit}</p>
+              <div class="flex justify-between items-end mt-6">
+                <div>
+                  <span class="text-2xl font-bold">रु. ${p.price}</span>
+                </div>
+                <button onclick="addToCart(${p.id})" 
+                        class="bg-green-600 text-white px-8 py-3 rounded-2xl font-medium hover:bg-green-700">कार्टमा हाल्नुहोस्</button>
+              </div>
+            </div>
+          </div>`;
+      });
+      document.getElementById('productGrid').innerHTML = html;
+    }
+
+    // Add to cart
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty++;
+      else cart.push({...product, qty:1});
+      saveCart();
+      updateCartCount();
+      alert(`${product.name} कार्टमा थपियो!`);
+    }
+
+    function saveCart() {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = cart.reduce((a,b)=>a+b.qty,0);
+    }
+
+    // Cart modal
+    function toggleCart() {
+      const modal = document.getElementById('cartModal');
+      modal.classList.toggle('hidden');
+      renderCart();
+    }
+
+    function renderCart() {
+      let html = '';
+      let total = 0;
+      cart.forEach((item, index) => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        html += `
+          <div class="flex gap-4 mb-6">
+            <img src="${item.img}" class="w-20 h-20 object-contain rounded-2xl bg-gray-100">
+            <div class="flex-1">
+              <p class="font-semibold">${item.name}</p>
+              <p class="text-sm text-gray-500">${item.unit} × ${item.qty}</p>
+              <div class="flex justify-between mt-4">
+                <div class="flex gap-3">
+                  <button onclick="changeQty(${index}, -1)" class="w-8 h-8 border rounded-full">-</button>
+                  <span class="py-1">${item.qty}</span>
+                  <button onclick="changeQty(${index}, 1)" class="w-8 h-8 border rounded-full">+</button>
+                </div>
+                <p class="font-bold">रु. ${itemTotal}</p>
+              </div>
+            </div>
+            <button onclick="removeFromCart(${index})" class="text-red-500">×</button>
+          </div>`;
+      });
+      document.getElementById('cartItems').innerHTML = html || `<p class="text-center text-gray-400 py-12">कार्ट खाली छ</p>`;
+      document.getElementById('cartTotal').textContent = `रु. ${total}`;
+    }
+
+    function changeQty(index, change) {
+      cart[index].qty += change;
+      if (cart[index].qty < 1) cart.splice(index,1);
+      saveCart();
+      renderCart();
+      updateCartCount();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index,1);
+      saveCart();
+      renderCart();
+      updateCartCount();
+    }
+
+    function checkout() {
+      if (cart.length === 0) return alert("कार्ट खाली छ!");
+      alert("धन्यवाद! तपाईंको अर्डर सफल भयो। (Cash on Delivery) डेलिभरी छिट्टै।");
+      cart = [];
+      saveCart();
+      updateCartCount();
+      toggleCart();
+    }
+
+    // Seller functions
+    let isSellerLoggedIn = false;
+
+    function toggleSellerModal() {
+      document.getElementById('sellerModal').classList.toggle('hidden');
+      if (!isSellerLoggedIn) {
+        document.getElementById('sellerLoginScreen').classList.remove('hidden');
+        document.getElementById('sellerDashboard').classList.add('hidden');
+      }
+    }
+
+    function sellerLogin() {
+      const email = document.getElementById('sellerEmail').value;
+      const pass = document.getElementById('sellerPass').value;
+      if (email === "seller@dilip.com" && pass === "123") {
+        isSellerLoggedIn = true;
+        document.getElementById('sellerLoginScreen').classList.add('hidden');
+        document.getElementById('sellerDashboard').classList.remove('hidden');
+        renderSellerProducts();
+      } else {
+        alert("गलत इमेल वा पासवर्ड!");
+      }
+    }
+
+    function logoutSeller() {
+      isSellerLoggedIn = false;
+      toggleSellerModal();
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newName').value;
+      const price = parseInt(document.getElementById('newPrice').value);
+      const img = document.getElementById('newImg').value || "https://picsum.photos/300/300";
+      if (!name || !price) return alert("नाम र मूल्य अनिवार्य छ!");
+      
+      const newId = Math.max(...products.map(p=>p.id), 0) + 1;
+      products.push({ id:newId, name, category:"अन्य", price, unit:"१ युनिट", img });
+      renderProducts();
+      renderSellerProducts();
+      alert("नयाँ उत्पादन थपियो!");
+      document.getElementById('newName').value = '';
+      document.getElementById('newPrice').value = '';
+      document.getElementById('newImg').value = '';
+    }
+
+    function renderSellerProducts() {
+      let html = '';
+      products.forEach(p => {
+        html += `
+          <div class="flex items-center gap-4 bg-gray-50 p-4 rounded-2xl">
+            <img src="${p.img}" class="w-16 h-16 object-contain rounded-xl bg-white">
+            <div class="flex-1">
+              <p class="font-semibold">${p.name}</p>
+              <p>रु. ${p.price}</p>
+            </div>
+          </div>`;
+      });
+      document.getElementById('sellerProducts').innerHTML = html;
+    }
+
+    // Search & Filter
+    document.getElementById('searchInput').addEventListener('input', function() {
+      const term = this.value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(term));
+      renderProducts(filtered);
+    });
+
+    function filterByCategory(cat) {
+      const filtered = products.filter(p => p.category === cat);
+      renderProducts(filtered);
+    }
+
+    // Init
+    function init() {
+      renderCategories();
+      renderProducts();
+      updateCartCount();
+    }
+    window.onload = init;
+  </script>
+</body>
+</html>
